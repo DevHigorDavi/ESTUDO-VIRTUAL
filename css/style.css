@@ -4933,3 +4933,46 @@ body.auth-page { min-height: 100vh; }
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+
+
+#Commit -- Define regra de inicialização de elemntos com CSS
+/* =========================================================
+   CORREÇÃO: faixa escura atrás do menu em telas grandes
+   Garante que nada ocupe espaço acima da entrada e que o
+   cabeçalho comece colado no topo da tela.
+   ========================================================= */
+html, body { margin: 0; padding: 0; }
+
+body { padding-top: 0 !important; margin-top: 0 !important; }
+
+main#conteudo,
+#seeb-content-wrapper {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+
+/* O link "Pular para o conteúdo" e o botão de pausar animações
+   ficam fora do fluxo da página: só aparecem ao receber foco */
+body > .pular-conteudo:not(:focus) {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translateY(-150%);
+}
+
+body > .btn-movimento {
+  position: fixed;
+}
+
+/* A entrada começa no topo absoluto da página */
+.intro { margin-top: 0; }
+.intro-palco { top: 0; }
+
+/* O cabeçalho nunca desenha fundo no topo da página;
+   o fundo só aparece depois da rolagem (classe .scrolled) */
+#header:not(.scrolled) {
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
