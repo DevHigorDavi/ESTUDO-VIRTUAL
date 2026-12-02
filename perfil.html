@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu perfil | Estudo Virtual</title>
+  <meta name="description" content="Seus dados e seu histórico de cenários no Estudo Virtual.">
+
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kurale&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script src="js/escala.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+  <a href="#telaPerfil" class="pular-conteudo">Pular para o conteúdo</a>
+  <button type="button" class="btn-movimento" id="btnMovimento" aria-pressed="false">
+    <i class="fa-solid fa-pause" aria-hidden="true"></i>
+    <span>Pausar animações</span>
+  </button>
+
+  <div class="scene-bg" aria-hidden="true">
+    <div class="scene-sky"></div>
+    <div class="scene-clouds-photo"></div>
+    <div class="scene-veil"></div>
+    <div class="clouds-bg-layer">
+      <div class="cloud-shape cloud-1"></div>
+      <div class="cloud-shape cloud-2"></div>
+      <div class="cloud-shape cloud-3"></div>
+    </div>
+    <div class="scene-dust" id="sceneDust"></div>
+    <div class="scene-grain"></div>
+  </div>
+
+  <header id="header" class="scrolled">
+    <div class="nav-container">
+      <a href="index.html" class="logo" aria-label="Estudo Virtual, página inicial">
+        <img src="assets/logo.png" alt="">
+        <span class="logo-word">Estudo<br>Virtual</span>
+      </a>
+
+      <nav class="nav-wrapper" aria-label="Navegação principal">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="index.html#inicio" class="nav-item">Início</a></li>
+          <li><a href="index.html#sobre" class="nav-item">Sobre</a></li>
+          <li><a href="index.html#vr" class="nav-item">VR</a></li>
+          <li><a href="index.html#conteudos" class="nav-item">Conteúdos</a></li>
+          <li><a href="index.html#criadores" class="nav-item">Criadores</a></li>
+          <li><a href="index.html#quiz" class="nav-item">Quiz</a></li>
+        </ul>
+      </nav>
+
+      <div class="auth-buttons">
+        <a href="login.html" class="btn-login" id="btnConta">Entrar</a>
+        <button class="nav-toggle" id="navToggle" aria-label="Abrir menu" aria-expanded="false">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="section perfil-section" id="telaPerfil" tabindex="-1">
+    <div class="container">
+
+      <!-- Cabeçalho do perfil -->
+      <div class="perfil-topo">
+        <div class="perfil-avatar" id="perfilFoto"></div>
+
+        <div class="perfil-identidade">
+          <span class="eyebrow">Minha conta</span>
+          <h1 class="section-title" id="perfilTitulo">Meu perfil</h1>
+          <p class="perfil-email" id="perfilEmail"></p>
+          <p class="perfil-desde">Membro desde <strong id="perfilDesde"></strong></p>
+        </div>
+
+        <button class="btn-ghost btn-sair" id="btnSair">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sair da conta
+        </button>
+      </div>
+
+      <!-- Números -->
+      <div class="stats-strip perfil-stats">
+        <div class="stat-cell">
+          <div class="stat-num" id="statCenarios">0</div>
+          <div class="stat-lbl">Cenários diferentes</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num" id="statAcessos">0</div>
+          <div class="stat-lbl">Acessos no total</div>
+        </div>
+        <div class="stat-cell">
+          <div class="stat-num" id="statMaterias">0</div>
+          <div class="stat-lbl">Matérias visitadas</div>
+        </div>
+      </div>
+
+      <!-- Progresso nos módulos -->
+      <section class="perfil-bloco perfil-progresso" id="perfilProgresso">
+        <h2 class="perfil-bloco-titulo">
+          <i class="fa-solid fa-route"></i> Progresso no Egito Antigo
+        </h2>
+
+        <div class="mp-topo">
+          <span class="mp-rotulo">Módulos concluídos</span>
+          <span class="mp-contagem" id="ppContagem"></span>
+        </div>
+        <div class="mp-barra"><span id="ppBarra"></span></div>
+        <p class="mp-parou" id="ppParou"></p>
+
+        <ol class="pp-lista" id="ppLista"></ol>
+
+        <p class="perfil-nota">
+          Marque cada módulo aqui quando terminar dentro dos óculos. Como o cenário
+          roda fora do site, ele não consegue avisar sozinho o que você concluiu.
+        </p>
+      </section>
+
+      <div class="perfil-grid">
+
+        <!-- Editar dados -->
+        <section class="perfil-bloco">
+          <h2 class="perfil-bloco-titulo"><i class="fa-solid fa-user-pen"></i> Meus dados</h2>
+
+          <form id="formNome" novalidate>
+            <div class="form-group">
+              <label for="perfilNome">Nome</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="perfilNome" class="input-field" autocomplete="name" required>
+              </div>
+            </div>
+            <p class="form-aviso" id="avisoNome" role="alert" aria-live="polite"></p>
+            <button type="submit" class="btn-auth-submit">Salvar nome</button>
+          </form>
+
+          <div class="perfil-foto-acoes">
+            <label for="inputFoto" class="btn-ghost btn-foto">
+              <i class="fa-solid fa-camera"></i> Trocar foto
+            </label>
+            <input type="file" id="inputFoto" accept="image/*" hidden>
+
+            <button type="button" class="btn-ghost btn-foto" id="btnRemoverFoto">
+              <i class="fa-solid fa-trash-can"></i> Remover
+            </button>
+          </div>
+
+          <p class="form-aviso" id="avisoFoto" role="alert" aria-live="polite"></p>
+
+          <p class="perfil-nota">
+            A foto é recortada em quadrado e reduzida para 256 pixels antes de ser salva.
+          </p>
+        </section>
+
+        <!-- Histórico -->
+        <section class="perfil-bloco">
+          <h2 class="perfil-bloco-titulo"><i class="fa-solid fa-clock-rotate-left"></i> Histórico de cenários</h2>
+          <ul class="hist-lista" id="listaHistorico"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <!-- Supabase: contas de verdade. Se as chaves de js/config.js estiverem
+       vazias, o site cai sozinho para o modo local. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/modulos.js"></script>
+  <script src="js/progresso.js"></script>
+  <script src="js/conta.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- VLibras: o tradutor de Libras do governo federal (botão azul na
+       lateral esquerda da tela; a posição vai na opção position: 'L'). Gratuito; traduz qualquer texto selecionado. -->
+  <script>window.VLibrasWidget = { position: 'L' };</script>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    if (window.VLibras) new window.VLibras.Widget({ rootPath: 'https://vlibras.gov.br/app', position: 'L' });
+  </script>
+  <!-- SEEB: widget de acessibilidade (contraste, tamanho da letra etc.),
+       na lateral direita, na mesma linha e do mesmo tamanho do VLibras -->
+  <script src="https://seeb-widget.pages.dev/widget.js" defer></script>
+  <script src="js/acessibilidade.js?v=3" defer></script>
+</body>
+</html>

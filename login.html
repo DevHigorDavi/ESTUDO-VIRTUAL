@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar | Estudo Virtual</title>
+  <meta name="description" content="Acesse sua conta no Estudo Virtual e entre no Palácio Mental.">
+
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kurale&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script src="js/escala.js"></script>
+  <!-- A transição entre login e cadastro (precisa vir antes da pintura) -->
+  <script src="js/troca-auth.js"></script>
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+
+  <a href="#formLogin" class="pular-conteudo">Pular para o formulário</a>
+  <button type="button" class="btn-movimento" id="btnMovimento" aria-pressed="false">
+    <i class="fa-solid fa-pause" aria-hidden="true"></i>
+    <span>Pausar animações</span>
+  </button>
+
+  <div class="scene-bg" aria-hidden="true">
+    <div class="scene-sky"></div>
+    <div class="scene-clouds-photo"></div>
+    <div class="scene-veil"></div>
+    <div class="clouds-bg-layer">
+      <div class="cloud-shape cloud-1"></div>
+      <div class="cloud-shape cloud-2"></div>
+      <div class="cloud-shape cloud-3"></div>
+    </div>
+    <div class="scene-dust" id="sceneDust"></div>
+  </div>
+
+  <!-- O recorte ondulado da imagem (a onda fica do lado do formulário) -->
+  <svg class="nuvem-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="ondaArte" clipPathUnits="objectBoundingBox">
+        <path d="M0.14 0 C0.05 0.1 0.13 0.22 0.07 0.34 C0.01 0.46 0.12 0.56 0.07 0.68 C0.02 0.8 0.09 0.9 0.04 1 L1 1 L1 0 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <main class="auth-section">
+    <div class="auth-shell arte-direita">
+
+      <!-- ===== Formulário ===== -->
+      <div class="auth-painel">
+        <div class="auth-topo">
+          <a href="index.html" class="auth-marca">
+            <img src="assets/logo.png" alt="">
+            <span>Estudo<br>Virtual</span>
+          </a>
+          <nav class="auth-abas" aria-label="Entrar ou criar conta">
+            <a href="login.html" class="ativa" aria-current="page">Entrar</a>
+            <a href="cadastro.html" data-troca>Criar conta</a>
+          </nav>
+        </div>
+
+        <div class="auth-miolo">
+          <span class="eyebrow">Acesse sua conta</span>
+          <h1 class="auth-titulo">Olá de novo,<br><b>entre no palácio<i>.</i></b></h1>
+          <p class="auth-alternar">Ainda não tem conta? <a href="cadastro.html" data-troca>Criar conta</a></p>
+
+          <p class="form-sucesso" id="avisoNovaConta" hidden>
+            <i class="fa-solid fa-circle-check"></i> Conta criada. Agora é só entrar.
+          </p>
+
+          <form id="formLogin" novalidate>
+            <div class="form-group">
+              <label for="email">E-mail</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="email" name="email" class="input-field"
+                       placeholder="seu@email.com" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Senha</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="password" name="password" class="input-field"
+                       placeholder="••••••••" autocomplete="current-password" required>
+              </div>
+            </div>
+
+            <p class="form-aviso" id="avisoLogin" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="btn-auth-submit">
+              <i class="fa-solid fa-door-open"></i> Acessar conta
+            </button>
+          </form>
+        </div>
+
+        <a href="index.html" class="back-home-link">
+          <i class="fa-solid fa-arrow-left"></i> Voltar ao início
+        </a>
+      </div>
+
+      <!-- ===== Imagem ===== -->
+      <div class="auth-arte" aria-hidden="true">
+        <img src="assets/castelo-nuvens.png" alt="">
+        <div class="arte-texto">
+          <span class="arte-selo">De volta ao palácio</span>
+          <p class="arte-titulo">O palácio guardou o seu lugar.</p>
+          <p class="arte-sub">Seu progresso e os cenários que você visitou ficam no seu perfil.</p>
+        </div>
+      </div>
+
+      <!-- O fio tracejado que acompanha a onda, do lado de fora dela -->
+      <svg class="arte-fio" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0.1 0 C0.01 0.1 0.09 0.22 0.03 0.34 C-0.03 0.46 0.08 0.56 0.03 0.68 C-0.02 0.8 0.05 0.9 0 1"/>
+      </svg>
+    </div>
+  </main>
+
+  <!-- Supabase: contas de verdade. Se as chaves de js/config.js estiverem
+       vazias, o site cai sozinho para o modo local. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/conta.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- VLibras: o tradutor de Libras do governo federal (botão azul na
+       lateral esquerda da tela; a posição vai na opção position: 'L'). Gratuito; traduz qualquer texto selecionado. -->
+  <script>window.VLibrasWidget = { position: 'L' };</script>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    if (window.VLibras) new window.VLibras.Widget({ rootPath: 'https://vlibras.gov.br/app', position: 'L' });
+  </script>
+  <!-- SEEB: widget de acessibilidade (contraste, tamanho da letra etc.),
+       na lateral direita, na mesma linha e do mesmo tamanho do VLibras -->
+  <script src="https://seeb-widget.pages.dev/widget.js" defer></script>
+  <script src="js/acessibilidade.js?v=3" defer></script>
+</body>
+</html>

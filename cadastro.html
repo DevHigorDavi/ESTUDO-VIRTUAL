@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Criar conta | Estudo Virtual</title>
+  <meta name="description" content="Crie sua conta no Estudo Virtual e comece a estudar dentro da matéria.">
+
+  <link rel="icon" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Kurale&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
+  <script src="js/escala.js"></script>
+  <!-- A transição entre login e cadastro (precisa vir antes da pintura) -->
+  <script src="js/troca-auth.js"></script>
+  <style>@view-transition { navigation: auto; }</style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-page">
+
+  <a href="#formCadastro" class="pular-conteudo">Pular para o formulário</a>
+  <button type="button" class="btn-movimento" id="btnMovimento" aria-pressed="false">
+    <i class="fa-solid fa-pause" aria-hidden="true"></i>
+    <span>Pausar animações</span>
+  </button>
+
+  <div class="scene-bg" aria-hidden="true">
+    <div class="scene-sky"></div>
+    <div class="scene-clouds-photo"></div>
+    <div class="scene-veil"></div>
+    <div class="clouds-bg-layer">
+      <div class="cloud-shape cloud-1"></div>
+      <div class="cloud-shape cloud-2"></div>
+      <div class="cloud-shape cloud-3"></div>
+    </div>
+    <div class="scene-dust" id="sceneDust"></div>
+  </div>
+
+  <!-- O recorte ondulado da imagem, espelhado: aqui a imagem fica à
+       esquerda e a onda do lado direito dela, virada para o formulário -->
+  <svg class="nuvem-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <clipPath id="ondaArte" clipPathUnits="objectBoundingBox">
+        <path d="M0.86 0 C0.95 0.1 0.87 0.22 0.93 0.34 C0.99 0.46 0.88 0.56 0.93 0.68 C0.98 0.8 0.91 0.9 0.96 1 L0 1 L0 0 Z"/>
+      </clipPath>
+    </defs>
+  </svg>
+
+  <main class="auth-section">
+    <div class="auth-shell arte-esquerda">
+
+      <!-- ===== Imagem ===== -->
+      <div class="auth-arte" aria-hidden="true">
+        <img src="assets/castelo-nuvens.png" alt="">
+        <div class="arte-texto">
+          <span class="arte-selo">História <i>·</i> Egito Antigo</span>
+          <p class="arte-titulo">Sua primeira porta já está aberta.</p>
+          <p class="arte-sub">Crie a conta e atravesse: o Egito Antigo espera do outro lado.</p>
+        </div>
+      </div>
+
+      <svg class="arte-fio" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0.9 0 C0.99 0.1 0.91 0.22 0.97 0.34 C1.03 0.46 0.92 0.56 0.97 0.68 C1.02 0.8 0.95 0.9 1 1"/>
+      </svg>
+
+      <!-- ===== Formulário ===== -->
+      <div class="auth-painel">
+        <div class="auth-topo">
+          <a href="index.html" class="auth-marca">
+            <img src="assets/logo.png" alt="">
+            <span>Estudo<br>Virtual</span>
+          </a>
+          <nav class="auth-abas" aria-label="Entrar ou criar conta">
+            <a href="login.html" data-troca>Entrar</a>
+            <a href="cadastro.html" class="ativa" aria-current="page">Criar conta</a>
+          </nav>
+        </div>
+
+        <div class="auth-miolo">
+          <span class="eyebrow">Comece de graça</span>
+          <h1 class="auth-titulo">Crie sua conta<i>.</i></h1>
+          <p class="auth-alternar">Já tem conta? <a href="login.html" data-troca>Entrar</a></p>
+
+          <form id="formCadastro" novalidate>
+            <div class="form-group">
+              <label for="fullname">Nome completo</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-user"></i>
+                <input type="text" id="fullname" name="fullname" class="input-field"
+                       placeholder="Seu nome" autocomplete="name" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">E-mail</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-envelope"></i>
+                <input type="email" id="email" name="email" class="input-field"
+                       placeholder="seu@email.com" autocomplete="email" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="password">Senha</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-lock"></i>
+                <input type="password" id="password" name="password" class="input-field"
+                       placeholder="••••••••" autocomplete="new-password" minlength="6" required
+                       aria-describedby="dicaSenha">
+              </div>
+              <!-- A regra fica à vista: dentro do campo ela sumia ao digitar -->
+              <small class="campo-dica" id="dicaSenha">Use pelo menos 6 caracteres.</small>
+            </div>
+
+            <p class="form-aviso" id="avisoCadastro" role="alert" aria-live="polite"></p>
+
+            <button type="submit" class="btn-auth-submit">
+              <i class="fa-solid fa-user-plus"></i> Finalizar cadastro
+            </button>
+          </form>
+
+          <p class="auth-nota" data-modo-local hidden>
+            Modo local: a conta fica salva só neste navegador.
+          </p>
+          <p class="auth-nota">
+            Projeto escolar. Não use uma senha que você usa em outros sites.
+          </p>
+        </div>
+
+        <a href="index.html" class="back-home-link">
+          <i class="fa-solid fa-arrow-left"></i> Voltar ao início
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <!-- Supabase: contas de verdade. Se as chaves de js/config.js estiverem
+       vazias, o site cai sozinho para o modo local. -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/conta.js"></script>
+  <script src="js/main.js"></script>
+
+  <!-- VLibras: o tradutor de Libras do governo federal (botão azul na
+       lateral esquerda da tela; a posição vai na opção position: 'L'). Gratuito; traduz qualquer texto selecionado. -->
+  <script>window.VLibrasWidget = { position: 'L' };</script>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>
+    if (window.VLibras) new window.VLibras.Widget({ rootPath: 'https://vlibras.gov.br/app', position: 'L' });
+  </script>
+  <!-- SEEB: widget de acessibilidade (contraste, tamanho da letra etc.),
+       na lateral direita, na mesma linha e do mesmo tamanho do VLibras -->
+  <script src="https://seeb-widget.pages.dev/widget.js" defer></script>
+  <script src="js/acessibilidade.js?v=3" defer></script>
+</body>
+</html>
