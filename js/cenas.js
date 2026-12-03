@@ -136,14 +136,25 @@ document.addEventListener('DOMContentLoaded', () => {
       quandoCarregar();
     }
 
-    // Se o navegador barrou o play (economia de bateria), tenta de novo no primeiro toque
+    /* Se o navegador barrou o play (economia de bateria, celular), tenta
+       de novo a cada gesto que vale como "ação da pessoa". Só toque que
+       termina (touchend), clique e tecla liberam o play: o começo de uma
+       rolagem (touchstart / pointerdown) NÃO libera, e por isso o antigo
+       "só no primeiro toque" nunca funcionava no celular. */
+    let destravado = false;
     const destravar = (e) => {
       if (e && btn && btn.contains(e.target)) return;   // o botão cuida de si
-      if (rolo) { if (rolo.falhou) rolo.iniciar(); return; }
-      video.play().then(() => video.pause()).catch(() => {});
+      if (rolo) {
+        // Ainda sem quadros na tela: recomeça a captura, agora com gesto
+        if (!rolo.ativo && !rolo.desistiu) rolo.iniciar();
+        return;
+      }
+      if (destravado) return;
+      destravado = true;
+      video.play().then(() => video.pause()).catch(() => { destravado = false; });
     };
-    window.addEventListener('touchstart', destravar, { once: true, passive: true });
-    window.addEventListener('pointerdown', destravar, { once: true });
+    ['touchend', 'pointerup', 'click', 'keydown'].forEach((ev) =>
+      window.addEventListener(ev, destravar, { passive: true }));
 
     /* O tempo pedido pela rolagem. Com os quadros guardados, só pinta
        o quadro certo. Sem eles, cai no jeito antigo: pular o vídeo
