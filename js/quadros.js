@@ -29,6 +29,16 @@
   const MESMO_QUADRO = 1 / 45;
   // Buraco que ainda passa despercebido na rolagem
   const BURACO_ACEITO = 0.1;
+  // Quadros por segundo do vídeo (usado só na captura por saltos)
+  const FPS = 25;
+  // Quantos quadros ficam decodificados na memória, quantos são
+  // preparados à frente (no sentido da rolagem) e atrás, e quantas
+  // decodificações podem andar ao mesmo tempo
+  const CELULAR = window.matchMedia('(max-width: 900px)').matches;
+  const LIMITE_CACHE = CELULAR ? 14 : 28;
+  const A_FRENTE = 8;
+  const ATRAS = 2;
+  const SIMULTANEAS = 2;
 
   /* ---------------------------------------------------------
      Pintor: amplia para cobrir a tela (como object-fit: cover)
@@ -183,14 +193,15 @@
 
     const quadros = [];          // { t, blob }, sempre em ordem de tempo
     const cache = new Map();     // quadro -> ImageBitmap já decodificado
-    const LIMITE_CACHE = 16;
+    const emDecodificacao = new Set();
 
     const rolo = { ativo: false, falhou: false, completo: false };
 
     let desenhado = null;
     let mostrou = false;     // o canvas só aparece depois do primeiro quadro pintado
-    let decodificando = false;
     let alvo = 0;
+    let alvoAnterior = 0;
+    let ultimoIndice = 0;
     let direcao = 1;
 
     // Onde cada quadro é copiado antes de virar JPEG
@@ -217,7 +228,7 @@
       const t = document.createElement('canvas');
       t.width = t.height = 2;
       return t.toDataURL('image/webp').indexOf('data:image/webp') === 0
-        ? ['image/webp', 0.9] : ['image/jpeg', 0.92];
+        ? ['image/webp', 0.92] : ['image/jpeg', 0.94];
     })();
 
     function guardar(q) {
@@ -261,18 +272,22 @@
       if (!passada || video.seeking) return;
 
       if (t <= fim + 0.05) {
-        const p = posicao(t);
-        const antes = quadros[p - 1], depois = quadros[p];
-        const novo = (!antes || t - antes.t > MESMO_QUADRO) && (!depois || depois.t - t > MESMO_QUADRO);
-
-        if (novo) {
-          const q = { t, blob: null };
-          quadros.splice(p, 0, q);
-          guardar(q);
-        }
+        const q = inserir(t);
+        if (q) guardar(q);
       }
 
       if (t >= passada.ate || video.ended) fimDaPassada();
+    }
+
+    // Põe um quadro novo na lista, se ainda não houver um naquele tempo
+    function inserir(t) {
+      const p = posicao(t);
+      const antes = quadros[p - 1], depois = quadros[p];
+      const novo = (!antes || t - antes.t > MESMO_QUADRO) && (!depois || depois.t - t > MESMO_QUADRO);
+      if (!novo) return null;
+      const q = { t, blob: null };
+      quadros.splice(p, 0, q);
+      return q;
     }
 
     function peloAviso(agora, meta) {
@@ -313,11 +328,14 @@
       clearInterval(relogio);
       video.pause();
 
-      /* Se ficou buraco (o vídeo engasgou, a aba foi escondida), toca
-         de novo só aquele trecho, devagar, e encaixa o que faltou */
+      /* Se ficou buraco (o aparelho não acompanhou o vídeo a 1,5x, a aba
+         foi escondida), preenche os quadros que faltam pulando EXATAMENTE
+         para o segundo de cada um. Tocar o trecho de novo dependia de o
+         aparelho acompanhar o vídeo, e em aparelho fraco deixava buracos
+         (rolagem engasgada). */
       const b = maiorBuraco();
-      if (b.tamanho > BURACO_ACEITO && rodada < 6) {
-        tocar(Math.max(0, b.de - 0.15), b.ate + 0.05, 1, rodada + 1).catch(() => concluir(b));
+      if (b.tamanho > BURACO_ACEITO) {
+        capturarPorSaltos();
         return;
       }
       concluir(b);
@@ -360,18 +378,91 @@
       }
     }
 
+    /* Plano B: o navegador barrou o play() (celular sem toque, economia
+       de bateria). Pular de quadro em quadro funciona sem play: salta,
+       espera o quadro chegar e guarda. Pega 1 a cada 4 primeiro (já dá
+       para rolar), depois preenche o resto. */
+    let porSalto = false;
+    let cancelaSalto = false;
+
+    function saltar(t) {
+      return new Promise((ok, erro) => {
+        const fim = () => { clearTimeout(espera); ok(); };
+        const espera = setTimeout(() => {
+          video.removeEventListener('seeked', fim);
+          erro(new Error('salto'));
+        }, 2500);
+        video.addEventListener('seeked', fim, { once: true });
+        video.currentTime = t;
+      });
+    }
+
+    async function capturarPorSaltos() {
+      porSalto = true;
+      cancelaSalto = false;
+      video.pause();
+
+      const total = Math.floor(fim * FPS);
+      const ordem = [];
+      for (let i = 0; i <= total; i += 4) ordem.push(i);
+      for (let i = 0; i <= total; i++) if (i % 4) ordem.push(i);
+
+      rolo.ativo = true;
+      medir();
+
+      let seguidas = 0;
+      for (let n = 0; n < ordem.length; n++) {
+        if (cancelaSalto || rolo.desistiu) break;
+        const t = ordem[n] / FPS + 0.002;
+        // Esse quadro já foi guardado: não precisa pular até ele
+        const p = posicao(t);
+        if ((quadros[p - 1] && t - quadros[p - 1].t <= MESMO_QUADRO) ||
+            (quadros[p] && quadros[p].t - t <= MESMO_QUADRO)) continue;
+        try {
+          await saltar(t);
+          seguidas = 0;
+        } catch (e) {
+          // O navegador não entrega quadros sem play: 3 falhas seguidas e para
+          if (++seguidas >= 3) break;
+          continue;
+        }
+        const q = inserir(t);
+        if (q) guardar(q);
+        // Respira entre um quadro e outro para a rolagem não engasgar
+        await new Promise((r) => setTimeout(r, 0));
+      }
+
+      porSalto = false;
+      if (cancelaSalto || rolo.desistiu) return;
+
+      if (!quadros.length) {
+        // Nenhum quadro veio: espera um toque para tocar de verdade
+        rolo.ativo = false;
+        rolo.falhou = true;
+        return;
+      }
+      concluir(maiorBuraco());
+    }
+
     rolo.iniciar = function () {
       rolo.falhou = false;
       if (rolo.desistiu) return Promise.resolve();
+      // Já está capturando (a mesma chamada pode vir do toque e do carregamento)
+      if (passada || porSalto || rolo.ativo) return Promise.resolve();
       if (!podeLerVideo()) { desistir(); return Promise.resolve(); }
 
-      // Se em 5 s nenhum quadro guardado chegou à tela, desiste
-      setTimeout(() => { if (!mostrou) desistir(); }, 5000);
+      // Se em 5 s nenhum quadro guardado chegou à tela, desiste.
+      // Não vale quando o navegador só espera um toque para tocar.
+      setTimeout(() => { if (!mostrou && !rolo.falhou && !porSalto) desistir(); }, 5000);
 
       return tocar(0, fim, 1.5, 0).then(() => {
         rolo.ativo = true;
         medir();
-      }).catch(() => { passada = null; rolo.falhou = true; });
+      }).catch(() => {
+        passada = null;
+        clearInterval(relogio);
+        return capturarPorSaltos();
+      });
     };
 
     /* O botão "Entrar no palácio" toca o vídeo de verdade. Enquanto
@@ -380,6 +471,7 @@
     let suspensa = false;
 
     rolo.suspender = function () {
+      if (porSalto) { cancelaSalto = true; suspensa = true; return; }
       if (!passada) return;
       suspensa = true;
       passada = null;
@@ -392,7 +484,7 @@
       suspensa = false;
       const b = maiorBuraco();
       if (b.tamanho > BURACO_ACEITO) {
-        tocar(Math.max(0, b.de - 0.15), b.ate + 0.05, 1.5, 1).catch(() => concluir(b));
+        capturarPorSaltos();
       } else {
         concluir(b);
       }
@@ -450,24 +542,48 @@
       if (velho && velho.close) velho.close();
     }
 
+    /* Decodifica um quadro (até SIMULTANEAS ao mesmo tempo). Devolve a
+       promessa, ou null se não havia o que fazer agora. */
     function decodificar(q) {
-      decodificando = true;
+      if (!q || !q.blob || cache.has(q) || emDecodificacao.has(q)) return null;
+      if (emDecodificacao.size >= SIMULTANEAS) return null;
+      emDecodificacao.add(q);
       return createImageBitmap(q.blob)
         .then((bmp) => lembrar(q, bmp))
         .catch(() => {})
-        .then(() => { decodificando = false; });
+        .then(() => { emDecodificacao.delete(q); });
+    }
+
+    // O quadro já decodificado mais perto do tempo pedido, até um limite
+    function maisPertoNoCache(t, limite) {
+      let melhor = null, dist = limite;
+      cache.forEach((_, k) => {
+        const d = Math.abs(k.t - t);
+        if (d <= dist) { dist = d; melhor = k; }
+      });
+      return melhor;
     }
 
     function pintar(t, forcar) {
       alvo = t;
+      if (t !== alvoAnterior) { direcao = t > alvoAnterior ? 1 : -1; alvoAnterior = t; }
+
       const i = indicePara(t);
       if (i < 0) return;
+      ultimoIndice = i;
       const q = quadros[i];
-      if (q === desenhado && !forcar) return;
 
-      const bmp = cache.get(q);
-      if (bmp) {
-        if (desenhado) direcao = q.t >= desenhado.t ? 1 : -1;
+      /* Se o quadro exato ainda não foi decodificado, mostra o vizinho
+         que já está pronto, em vez de deixar a imagem parada, e pede o
+         exato. Quando ele chegar, a próxima pintura o usa. */
+      const usar = cache.has(q) ? q : maisPertoNoCache(t, 0.3);
+      if (!cache.has(q)) {
+        const p = decodificar(q);
+        if (p) p.then(() => { pintar(alvo); });
+      }
+
+      if (usar && (usar !== desenhado || forcar)) {
+        const bmp = cache.get(usar);
         try {
           desenhar(bmp, bmp.width, bmp.height);
         } catch (e) {
@@ -475,23 +591,20 @@
           return;
         }
         if (!mostrou) { mostrou = true; canvas.hidden = false; }
-        desenhado = q;
-        adiantar(i);
-        return;
+        desenhado = usar;
       }
 
-      if (!decodificando) decodificar(q).then(() => pintar(alvo, true));
+      adiantar();
     }
 
-    // Deixa os próximos quadros decodificados no sentido em que a pessoa rola
-    function adiantar(i) {
-      if (decodificando) return;
-      for (let k = 1; k <= 5; k++) {
-        const q = quadros[i + k * direcao];
-        if (q && q.blob && !cache.has(q)) {
-          decodificar(q).then(() => adiantar(i));
-          return;
-        }
+    /* Deixa os quadros seguintes (no sentido em que a pessoa rola) e
+       alguns anteriores decodificados, para a imagem nunca esperar */
+    function adiantar() {
+      for (let k = 1; k <= A_FRENTE + ATRAS; k++) {
+        if (emDecodificacao.size >= SIMULTANEAS) return;
+        const passo = k <= A_FRENTE ? k * direcao : -(k - A_FRENTE) * direcao;
+        const p = decodificar(quadros[ultimoIndice + passo]);
+        if (p) p.then(adiantar);
       }
     }
 
