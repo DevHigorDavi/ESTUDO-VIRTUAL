@@ -93,6 +93,7 @@ function cameraAtiva() {
         if (!cardboardAtivo) return;
 
         cardboardAtivo = false;
+        pararNarracao();
         cena.renderer.render = renderOriginal;
         camera.setAttribute("look-controls", "pointerLockEnabled", true);
         screen.orientation?.unlock?.();
@@ -103,6 +104,7 @@ function cameraAtiva() {
     botao.onclick = async () => {
         if (!cena.renderer || cardboardAtivo || cena.is("vr-mode")) return;
         botao.disabled = true;
+        liberarAudioNarracao();
         try {
             if (suporteWebXR) await cena.enterVR();
             else await entrarCardboard();
@@ -115,7 +117,10 @@ function cameraAtiva() {
     };
 
     cena.addEventListener("enter-vr", atualizarModo);
-    cena.addEventListener("exit-vr", atualizarModo);
+    cena.addEventListener("exit-vr", () => {
+        pararNarracao();
+        atualizarModo();
+    });
     cena.addEventListener("sair-do-visor", sairVR);
     sair.onclick = sairVR;
     document.addEventListener("fullscreenchange", () => {
